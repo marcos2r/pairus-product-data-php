@@ -90,7 +90,7 @@ class FiscalResource extends BaseResource
      *
      * @param array $itens Lista de itens (arrays associativos)
      * @param string|null $ufOrigem UF de referência das alíquotas e da regra de ST
-     * @return array `status`, `total_itens` e `itens` (cada um com `NCM_informado`, `CEST_informado` e `auditoria_fiscal`)
+     * @return array `status`, `total_itens`, `consumo_creditos` e `itens` (cada um com `NCM_informado`, `CEST_informado` e `auditoria_fiscal`)
      */
     public function sanitize(array $itens, ?string $ufOrigem = null): array
     {

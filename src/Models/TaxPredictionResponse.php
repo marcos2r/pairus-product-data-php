@@ -20,7 +20,8 @@ class TaxPredictionResponse
         public readonly ?array $resultados = null,
         public readonly array $raw = [],
         public readonly ?string $timestamp = null,
-        public readonly ?string $motorIa = null
+        public readonly ?string $motorIa = null,
+        public readonly int $consumoCreditos = 1
     ) {}
 
     public static function fromArray(array $data): self
@@ -47,7 +48,8 @@ class TaxPredictionResponse
             resultados: $resultados,
             raw: $data,
             timestamp: isset($data['timestamp']) ? (string) $data['timestamp'] : null,
-            motorIa: isset($data['motor_ia']) ? (string) $data['motor_ia'] : null
+            motorIa: isset($data['motor_ia']) ? (string) $data['motor_ia'] : null,
+            consumoCreditos: (int) ($data['consumo_creditos'] ?? 1)
         );
     }
 }
