@@ -17,13 +17,13 @@ class FiscalResource extends BaseResource
      * @param string $regimeTributario 'simples_nacional', 'lucro_presumido' ou 'lucro_real'
      * @param string $ufOrigem Sigla da UF emissora da mercadoria (2 letras)
      * @param string|null $ufDestino Sigla da UF destinatária (2 letras). Se nulo, assume a UF de origem.
-     * @param string $finalidade 'revenda', 'consumo_final' ou 'industrializacao'
-     * @param bool $destinatarioContribuinte Se o destinatário é contribuinte do ICMS
+     * @param string $finalidade 'revenda' (comprado para revender), 'industrializacao' (fabricado pelo vendedor) ou 'consumo_final' (o comprador usa e não revende)
+     * @param bool $destinatarioContribuinte Se o comprador é contribuinte do ICMS (false na venda a pessoa física)
      * @param string|null $xProd Descrição do produto (modo individual)
      * @param string|null $gtin Código de barras (modo individual)
      * @param string|null $ncm Código NCM (modo individual)
      * @param string|null $cest Código CEST (modo individual)
-     * @param array|null $itens Lista de itens para cálculo em lote da Nota Fiscal
+     * @param array|null $itens Lista de itens para cálculo em lote da Nota Fiscal; cada item aceita `id`, devolvido no resultado, e `finalidade`, que substitui a do topo
      * @param float|null $aliquotaCreditoIcmsSn Alíquota de crédito de ICMS do Simples Nacional (pCredSN)
      * @param bool|null $destinatarioSuframa Se o destinatário tem inscrição SUFRAMA ativa (ZFM/ALC)
      * @param string|null $inscricaoSuframa Inscrição SUFRAMA do adquirente
@@ -85,14 +85,14 @@ class FiscalResource extends BaseResource
     /**
      * Audita cadastros de produtos em lote (/v2/fiscal/sanitize): vigência do NCM, CEST e alíquotas.
      *
-     * Cada item precisa de `NCM`; `CEST`, `xProd` e `id` são opcionais. Os nomes `ncm`, `cest`,
-     * `descricao` e `gtin` também são aceitos e convertidos (até a 1.4 o SDK chamava uma rota
-     * inexistente, /api/v1/fiscal/saneamento, com nomes que a API recusava).
+     * Cada item precisa de `ncm`; `cest`, `xProd`, `gtin` e `id` são opcionais. Os nomes `NCM`,
+     * `CEST` e `descricao` também são aceitos.
      *
      * @param array $itens Lista de itens (arrays associativos)
+     * @param string|null $ufOrigem UF de referência das alíquotas e da regra de ST
      * @return array `status`, `total_itens` e `itens` (cada um com `NCM_informado`, `CEST_informado` e `auditoria_fiscal`)
      */
-    public function sanitize(array $itens): array
+    public function sanitize(array $itens, ?string $ufOrigem = null): array
     {
         $apenasDigitos = static fn($valor): ?string => $valor !== null && $valor !== ''
             ? preg_replace('/\D/', '', (string) $valor)
@@ -100,13 +100,19 @@ class FiscalResource extends BaseResource
 
         $payload = array_map(static function (array $item) use ($apenasDigitos): array {
             return array_filter([
-                'NCM' => $apenasDigitos($item['NCM'] ?? $item['ncm'] ?? null),
-                'CEST' => $apenasDigitos($item['CEST'] ?? $item['cest'] ?? null),
+                'ncm' => $apenasDigitos($item['ncm'] ?? $item['NCM'] ?? null),
+                'cest' => $apenasDigitos($item['cest'] ?? $item['CEST'] ?? null),
                 'xProd' => $item['xProd'] ?? $item['descricao'] ?? null,
-                'id' => isset($item['id']) ? (string) $item['id'] : $apenasDigitos($item['gtin'] ?? null),
+                'gtin' => $apenasDigitos($item['gtin'] ?? null),
+                'id' => isset($item['id']) ? (string) $item['id'] : null,
             ], fn($v) => $v !== null);
         }, $itens);
 
-        return $this->request('POST', '/v2/fiscal/sanitize', jsonData: ['itens' => array_values($payload)]);
+        $corpo = ['itens' => array_values($payload)];
+        if ($ufOrigem !== null) {
+            $corpo['uf_origem'] = strtoupper(trim($ufOrigem));
+        }
+
+        return $this->request('POST', '/v2/fiscal/sanitize', jsonData: $corpo);
     }
 }

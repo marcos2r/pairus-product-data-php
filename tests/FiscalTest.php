@@ -108,11 +108,11 @@ class FiscalTest extends TestCase
                 $this->anything(),
                 $this->callback(function ($body) {
                     $json = json_decode($body, true);
-                    // A API exige {"itens": [...]} com NCM/CEST em maiúsculas (a 1.4 enviava lista crua)
+                    // Mesmos nomes do item da predição; o GTIN segue no próprio campo, só com dígitos
                     return $json === ['itens' => [[
-                        'NCM' => '00000000',
+                        'ncm' => '00000000',
                         'xProd' => 'LEITE CONDENSADO MOCA 395G',
-                        'id' => '7891000100103',
+                        'gtin' => '7891000100103',
                     ]]];
                 }),
                 30.0

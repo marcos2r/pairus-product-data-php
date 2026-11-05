@@ -101,11 +101,11 @@ Audite e higienize cadastros inteiros de ERPs e e-commerces em uma única requis
 
 ```php
 $lote = [
-    ['xProd' => 'CERVEJA HEINEKEN LATA 350ML', 'id' => '7896045506163', 'NCM' => '22030000', 'CEST' => '0302100'],
-    ['xProd' => 'ARROZ BRANCO TIPO 1 5KG', 'NCM' => '10063021'],
+    ['xProd' => 'CERVEJA HEINEKEN LATA 350ML', 'id' => '7896045506163', 'ncm' => '22030000', 'cest' => '0302100'],
+    ['xProd' => 'ARROZ BRANCO TIPO 1 5KG', 'ncm' => '10063021'],
 ];
 
-$resultado = $pairus->fiscal->sanitize($lote);
+$resultado = $pairus->fiscal->sanitize($lote, ufOrigem: 'SP');
 foreach ($resultado['itens'] as $item) {
     $auditoria = $item['auditoria_fiscal'];
     $vigente = $auditoria['ncm_vigente'] ? 'vigente' : 'INATIVO';
