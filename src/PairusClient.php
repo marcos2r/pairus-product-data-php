@@ -6,6 +6,7 @@ namespace Pairus;
 
 use Pairus\Http\CurlHttpClient;
 use Pairus\Http\HttpClientInterface;
+use Pairus\Resources\ContasPagarResource;
 use Pairus\Resources\DFeResource;
 use Pairus\Resources\EmpresasResource;
 use Pairus\Resources\EmissaoResource;
@@ -24,6 +25,7 @@ class PairusClient
     public readonly EmissaoResource $emissao;
     public readonly NFSeResource $nfse;
     public readonly DFeResource $dfe;
+    public readonly ContasPagarResource $contasPagar;
     public readonly EmpresasResource $empresas;
 
     /**
@@ -56,6 +58,7 @@ class PairusClient
         $this->emissao = new EmissaoResource($this->config, $client);
         $this->nfse = new NFSeResource($this->config, $client);
         $this->dfe = new DFeResource($this->config, $client);
+        $this->contasPagar = new ContasPagarResource($this->config, $client);
         $this->empresas = new EmpresasResource($this->config, $client);
     }
 

@@ -279,6 +279,22 @@ file_put_contents("DANFE_{$chave}.pdf", $danfePdfBytes);
 
 ---
 
+### 6.1 Contas a pagar: duplicatas e validação de boleto
+
+```php
+// Parcelas a pagar das NF-e e CT-e recebidos (valores em centavos)
+$pagina = $pairus->contasPagar->listarDuplicatas('11222333000181', vencimentoDe: '2026-12-01');
+foreach ($pagina['duplicatas'] as $dup) {
+    echo $dup['nome_emitente'] . ' ' . $dup['vencimento'] . ' ' . ($dup['valor_centavos'] / 100) . PHP_EOL;
+}
+
+// Sincronização incremental do ERP (inclui parcelas que passaram a canceladas)
+$novas = $pairus->contasPagar->listarDuplicatas('11222333000181', atualizadoDesde: '2026-11-23T00:00:00Z');
+
+// Lê e valida a linha digitável ou o código de barras (nada é guardado)
+$boleto = $pairus->contasPagar->validarBoleto('00190.50095 40144.816069 06809.350314 3 37370000000100');
+```
+
 ### 7. Validação Segura de Webhooks (HMAC-SHA256)
 
 ```php
