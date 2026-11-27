@@ -59,7 +59,7 @@ class NFSeResource extends BaseResource
      * Consulta a situação de uma NFS-e pelo número ou chave de acesso.
      *
      * @param string $chaveOuNumero Chave de acesso de 50 dígitos ou número do DPS/NFS-e
-     * @param bool $sincronizar Confere no Sistema Nacional se a nota foi cancelada fora da plataforma
+     * @param bool $sincronizar Confere no Sistema Nacional eventos de cancelamento (e101101) e substituição (e105102)
      * @return NFSeResponse
      */
     public function consultar(string $chaveOuNumero, bool $sincronizar = false): NFSeResponse
@@ -68,5 +68,18 @@ class NFSeResource extends BaseResource
         $data = $this->request('GET', "/v1/nfse/{$chaveLimpa}", queryParams: $sincronizar ? ['sincronizar' => 'true'] : []);
 
         return NFSeResponse::fromArray($data);
+    }
+
+    /**
+     * Baixa o binário PDF oficial do DANFSe v2.0 da NFS-e.
+     *
+     * @param string $chaveOuNumero Chave nacional de 50 dígitos ou número da NFS-e
+     * @return string Bytes do documento PDF
+     */
+    public function baixarDanfsePdf(string $chaveOuNumero): string
+    {
+        $chaveLimpa = rawurlencode(trim($chaveOuNumero));
+
+        return $this->requestRaw('GET', "/v1/nfse/{$chaveLimpa}/danfse.pdf");
     }
 }

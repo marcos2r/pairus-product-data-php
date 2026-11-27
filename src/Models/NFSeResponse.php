@@ -34,7 +34,9 @@ class NFSeResponse
         /** Número da DPS: sem resposta do Sistema Nacional, reenvie com ele e a mesma série. */
         public readonly ?int $numeroDps = null,
         /** Identificador nacional da DPS (45 posições). */
-        public readonly ?string $idDps = null
+        public readonly ?string $idDps = null,
+        /** Chave nacional da NFS-e anterior substituída por esta emissão, quando aplicável. */
+        public readonly ?string $chaveSubstituida = null
     ) {}
 
     public static function fromArray(array $data): self
@@ -64,7 +66,8 @@ class NFSeResponse
             raw: $data,
             danfseBase64: isset($data['danfse_base64']) ? (string) $data['danfse_base64'] : null,
             numeroDps: isset($data['numero_dps']) ? (int) $data['numero_dps'] : null,
-            idDps: isset($data['id_dps']) ? (string) $data['id_dps'] : null
+            idDps: isset($data['id_dps']) ? (string) $data['id_dps'] : null,
+            chaveSubstituida: isset($data['chave_substituida']) ? (string) $data['chave_substituida'] : null
         );
     }
 }

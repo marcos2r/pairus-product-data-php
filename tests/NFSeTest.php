@@ -186,12 +186,31 @@ class NFSeTest extends TestCase
     public function testCamposDoSistemaNacionalNasRespostas(): void
     {
         $nfse = NFSeResponse::fromArray(['sucesso' => false, 'status' => 'rejeitada', 'numero_dps' => 12,
-                                         'id_dps' => 'DPS' . str_repeat('0', 42)]);
+                                         'id_dps' => 'DPS' . str_repeat('0', 42),
+                                         'chave_substituida' => str_repeat('7', 50)]);
         $this->assertSame(12, $nfse->numeroDps);
         $this->assertSame(45, strlen($nfse->idDps));
+        $this->assertSame(str_repeat('7', 50), $nfse->chaveSubstituida);
 
         $cancelamento = CancelamentoNFSeResponse::fromArray(['sucesso' => true, 'numero_nfse' => '1',
                                                              'xml_evento' => '<evento/>']);
         $this->assertSame('<evento/>', $cancelamento->xmlEvento);
+    }
+
+    public function testBaixarDanfsePdf(): void
+    {
+        $chave = str_repeat('5', 50);
+        $mockHttp = $this->createMock(HttpClientInterface::class);
+        $mockHttp->expects($this->once())
+            ->method('request')
+            ->with('GET', "https://api.pairus.com.br/v1/nfse/{$chave}/danfse.pdf", $this->anything(), null, 30.0)
+            ->willReturn(new Response(
+                statusCode: 200,
+                headers: ['Content-Type' => 'application/pdf'],
+                body: '%PDF-1.4-mock'
+            ));
+
+        $client = new PairusClient(apiKey: 'pairus_test_key', httpClient: $mockHttp);
+        $this->assertStringStartsWith('%PDF-', $client->nfse->baixarDanfsePdf($chave));
     }
 }
