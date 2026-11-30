@@ -128,4 +128,49 @@ class DFeResource extends BaseResource
             'senha' => $senha,
         ]);
     }
+
+    /**
+     * Importa XMLs de NF-e/NFC-e e eventos para as empresas da conta (um arquivo por chamada).
+     *
+     * Para enviar um lote, compacte os XMLs em um ZIP (até 500 XMLs ou 20 MB descompactados).
+     * Reenviar o mesmo lote não duplica nada.
+     *
+     * @param string $caminhoOuBytes Caminho de um .xml/.zip no disco ou os bytes do arquivo
+     * @param string|null $nomeArquivo Nome do arquivo (obrigatório ao enviar bytes de ZIP: termine em .zip)
+     * @return array Destino de cada XML e conferência das saídas por competência
+     */
+    public function importarXml(string $caminhoOuBytes, ?string $nomeArquivo = null): array
+    {
+        // Bytes de ZIP têm "\0": is_file() lançaria ValueError com eles
+        $ehCaminho = !str_contains($caminhoOuBytes, "\0") && is_file($caminhoOuBytes);
+        $nome = $nomeArquivo ?? ($ehCaminho ? basename($caminhoOuBytes) : 'nota.xml');
+        $tipo = str_ends_with(strtolower($nome), '.zip') ? 'application/zip' : 'application/xml';
+        $arquivo = $ehCaminho
+            ? new \CURLFile($caminhoOuBytes, $tipo, $nome)
+            : new \CURLStringFile($caminhoOuBytes, $nome, $tipo);
+
+        return $this->request('POST', '/v1/dfe/importar-xml', files: ['arquivos' => $arquivo]);
+    }
+
+    /**
+     * Baixa na SEFAZ Nacional o XML completo de até 50 NF-e recebidas pela chave (exige A1 ativo).
+     *
+     * @param string $cnpj CNPJ da empresa destinatária
+     * @param string[] $chaves Chaves de acesso de NF-e (modelo 55)
+     * @param string $ambiente 'producao' ou 'homologacao'
+     * @return array Situação de cada chave: resgatado, ja_existente, indisponivel ou adiado (após 656)
+     * @throws \InvalidArgumentException Fora de 1 a 50 chaves
+     */
+    public function resgatarChaves(string $cnpj, array $chaves, string $ambiente = 'producao'): array
+    {
+        if (count($chaves) < 1 || count($chaves) > 50) {
+            throw new \InvalidArgumentException('Envie de 1 a 50 chaves por chamada.');
+        }
+
+        return $this->request('POST', '/v1/dfe/resgatar-chaves', jsonData: [
+            'cnpj' => $cnpj,
+            'chaves' => array_values($chaves),
+            'ambiente' => $ambiente,
+        ]);
+    }
 }
