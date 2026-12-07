@@ -150,4 +150,50 @@ class FiscalTest extends TestCase
         $this->assertCount(1, $res['itens']);
         $this->assertFalse($res['itens'][0]['auditoria_fiscal']['ncm_vigente']);
     }
+
+    public function testPredictAcceptsTipoRegimeAndParsesReforma2026Fields(): void
+    {
+        $mockHttp = $this->createMock(HttpClientInterface::class);
+        $mockHttp->expects($this->once())
+            ->method('request')
+            ->with(
+                'POST',
+                'https://api.pairus.com.br/v2/fiscal/predict',
+                $this->anything(),
+                $this->callback(function ($body) {
+                    $json = json_decode($body, true);
+                    return ($json['tipo_regime_ibscbs'] ?? null) === '2';
+                }),
+                30.0
+            )
+            ->willReturn(new Response(
+                statusCode: 200,
+                headers: ['Content-Type' => 'application/json'],
+                body: json_encode([
+                    'status' => 'success',
+                    'provider' => 'PAIRUS Soluções Tecnológicas',
+                    'dados_tributarios' => [
+                        'ncm_sugerido' => '10063021',
+                        'icms_cst_csosn' => '102',
+                        'pis_cst' => '06',
+                        'cofins_cst' => '06',
+                        'ibscbs' => ['cst' => '200', 'cClassTrib' => '200003'],
+                        'atividade_simples' => '01',
+                        'unidade_tributavel_exportacao' => 'KG',
+                    ],
+                ])
+            ));
+
+        $client = new PairusClient(apiKey: 'pairus_test_key', httpClient: $mockHttp);
+        $resultado = $client->fiscal->predict(
+            regimeTributario: 'lucro_real',
+            ufOrigem: 'SP',
+            ncm: '10063021',
+            tipoRegimeIbscbs: '2'
+        );
+
+        $this->assertNotNull($resultado->dadosTributarios);
+        $this->assertSame('01', $resultado->dadosTributarios->atividadeSimples);
+        $this->assertSame('KG', $resultado->dadosTributarios->unidadeTributavelExportacao);
+    }
 }

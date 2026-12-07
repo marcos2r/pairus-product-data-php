@@ -27,6 +27,7 @@ class FiscalResource extends BaseResource
      * @param float|null $aliquotaCreditoIcmsSn Alíquota de crédito de ICMS do Simples Nacional (pCredSN)
      * @param bool|null $destinatarioSuframa Se o destinatário tem inscrição SUFRAMA ativa (ZFM/ALC)
      * @param string|null $inscricaoSuframa Inscrição SUFRAMA do adquirente
+     * @param string|null $tipoRegimeIbscbs tpRegimeIBSCBS (NT 2026.005): '1' Simples no regime regular; '2'/'3'/'4' CRT 3 com opção pendente
      * @return TaxPredictionResponse Estrutura tributária completa e validada
      */
     public function predict(
@@ -42,7 +43,8 @@ class FiscalResource extends BaseResource
         ?array $itens = null,
         ?float $aliquotaCreditoIcmsSn = null,
         ?bool $destinatarioSuframa = null,
-        ?string $inscricaoSuframa = null
+        ?string $inscricaoSuframa = null,
+        ?string $tipoRegimeIbscbs = null
     ): TaxPredictionResponse {
         $payload = [
             'regime_tributario' => $regimeTributario,
@@ -75,6 +77,9 @@ class FiscalResource extends BaseResource
         }
         if ($inscricaoSuframa !== null) {
             $payload['inscricao_suframa'] = $inscricaoSuframa;
+        }
+        if ($tipoRegimeIbscbs !== null && trim($tipoRegimeIbscbs) !== '') {
+            $payload['tipo_regime_ibscbs'] = trim($tipoRegimeIbscbs);
         }
 
         $data = $this->request('POST', '/v2/fiscal/predict', jsonData: $payload);

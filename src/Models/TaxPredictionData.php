@@ -53,7 +53,9 @@ class TaxPredictionData
         public readonly ?string $reformaTributariaNota = null,
         public readonly array $diagnosticoAntiRejeicao = [],
         public readonly ?array $otimizacaoTributaria = null,
-        public readonly ?array $difal = null
+        public readonly ?array $difal = null,
+        public readonly ?string $atividadeSimples = null,
+        public readonly ?string $unidadeTributavelExportacao = null
     ) {}
 
     public static function fromArray(array $data): self
@@ -102,7 +104,9 @@ class TaxPredictionData
             reformaTributariaNota: isset($data['reforma_tributaria_nota']) ? (string) $data['reforma_tributaria_nota'] : null,
             diagnosticoAntiRejeicao: is_array($data['diagnostico_anti_rejeicao'] ?? null) ? $data['diagnostico_anti_rejeicao'] : [],
             otimizacaoTributaria: is_array($data['otimizacao_tributaria'] ?? null) ? $data['otimizacao_tributaria'] : null,
-            difal: is_array($data['difal'] ?? null) ? $data['difal'] : null
+            difal: is_array($data['difal'] ?? null) ? $data['difal'] : null,
+            atividadeSimples: isset($data['atividade_simples']) ? (string) $data['atividade_simples'] : null,
+            unidadeTributavelExportacao: isset($data['unidade_tributavel_exportacao']) ? (string) $data['unidade_tributavel_exportacao'] : null
         );
     }
 }
