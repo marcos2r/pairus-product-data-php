@@ -55,7 +55,10 @@ class TaxPredictionData
         public readonly ?array $otimizacaoTributaria = null,
         public readonly ?array $difal = null,
         public readonly ?string $atividadeSimples = null,
-        public readonly ?string $unidadeTributavelExportacao = null
+        public readonly ?string $unidadeTributavelExportacao = null,
+        /** @var FundamentacaoCampo[] */
+        public readonly array $fundamentacaoCampos = [],
+        public readonly ?BaseNormativa $baseNormativa = null
     ) {}
 
     public static function fromArray(array $data): self
@@ -65,6 +68,17 @@ class TaxPredictionData
         $cfopDevolucaoInterno = $data['cfop_devolucao_interno'] ?? $data['cfop_devolucao'] ?? null;
         $impostoSeletivo = $data['is'] ?? $data['imposto_seletivo'] ?? null;
         $avisos = $data['avisos_fiscais'] ?? $data['avisos'] ?? [];
+        $fundamentacaoCampos = [];
+        if (is_array($data['fundamentacao_campos'] ?? null)) {
+            foreach ($data['fundamentacao_campos'] as $item) {
+                if (is_array($item)) {
+                    $fundamentacaoCampos[] = FundamentacaoCampo::fromArray($item);
+                }
+            }
+        }
+        $baseNormativa = BaseNormativa::fromArray(
+            is_array($data['base_normativa'] ?? null) ? $data['base_normativa'] : null
+        );
 
         return new self(
             ncmSugerido: (string) ($data['ncm_sugerido'] ?? ''),
@@ -106,7 +120,9 @@ class TaxPredictionData
             otimizacaoTributaria: is_array($data['otimizacao_tributaria'] ?? null) ? $data['otimizacao_tributaria'] : null,
             difal: is_array($data['difal'] ?? null) ? $data['difal'] : null,
             atividadeSimples: isset($data['atividade_simples']) ? (string) $data['atividade_simples'] : null,
-            unidadeTributavelExportacao: isset($data['unidade_tributavel_exportacao']) ? (string) $data['unidade_tributavel_exportacao'] : null
+            unidadeTributavelExportacao: isset($data['unidade_tributavel_exportacao']) ? (string) $data['unidade_tributavel_exportacao'] : null,
+            fundamentacaoCampos: $fundamentacaoCampos,
+            baseNormativa: $baseNormativa
         );
     }
 }

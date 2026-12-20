@@ -1,4 +1,4 @@
-# PAIRUS Product Data SDK para PHP 🐘
+# PAIRUS Fiscal SDK para PHP 🐘
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/pairus/product-data.svg?style=flat-square)](https://packagist.org/packages/pairus/product-data)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
@@ -354,6 +354,7 @@ try {
 | `prestador.regime_apuracao_simples` | string | Não | Só ME/EPP: '1' tudo pelo SN, '2' ISSQN fora, '3' federais e ISSQN fora. |
 | `tomador.cpf_cnpj` | string | **Sim** | CPF ou CNPJ do tomador do serviço. |
 | `tomador.razao_social` | string | **Sim** | Razão social ou nome completo do tomador. |
+| `tomador` | null | Não | Envie `'tomador' => null` para emitir sem tomador identificado (sem ISS retido, retenções federais nem incidência no tomador). |
 | `servico.discriminacao` | string | **Sim** | Descrição clara dos serviços prestados. |
 | `servico.valor_servicos` | float | **Sim** | Valor bruto total dos serviços (R$). |
 | `servico.item_lista_servico` | string | **Sim** | Item da LC 116/2003 (ex: '1.07'). |

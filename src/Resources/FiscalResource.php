@@ -14,7 +14,7 @@ class FiscalResource extends BaseResource
     /**
      * Executa a predição fiscal completa (IBS, CBS, Imposto Seletivo, ICMS, IPI, PIS, COFINS e regras anti-rejeição).
      *
-     * @param string $regimeTributario 'simples_nacional', 'lucro_presumido' ou 'lucro_real'
+     * @param string $regimeTributario 'simples_nacional', 'mei' (ou '4'), 'lucro_presumido' ou 'lucro_real'
      * @param string $ufOrigem Sigla da UF emissora da mercadoria (2 letras)
      * @param string|null $ufDestino Sigla da UF destinatária (2 letras). Se nulo, assume a UF de origem.
      * @param string $finalidade 'revenda' (comprado para revender), 'industrializacao' (fabricado pelo vendedor) ou 'consumo_final' (o comprador usa e não revende)

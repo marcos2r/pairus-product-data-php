@@ -16,7 +16,7 @@ use Pairus\Resources\NFSeResource;
 use Pairus\Resources\ProductsResource;
 
 /**
- * Cliente oficial em PHP para o ecossistema PAIRUS Product Data.
+ * Cliente oficial em PHP para o ecossistema PAIRUS Fiscal.
  */
 class PairusClient
 {

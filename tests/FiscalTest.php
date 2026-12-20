@@ -6,6 +6,9 @@ namespace Pairus\Tests;
 
 use Pairus\Http\HttpClientInterface;
 use Pairus\Http\Response;
+use Pairus\Models\BaseNormativa;
+use Pairus\Models\FundamentacaoCampo;
+use Pairus\Models\TabelaNormativa;
 use Pairus\Models\TaxPredictionResponse;
 use Pairus\PairusClient;
 use PHPUnit\Framework\TestCase;
@@ -195,5 +198,67 @@ class FiscalTest extends TestCase
         $this->assertNotNull($resultado->dadosTributarios);
         $this->assertSame('01', $resultado->dadosTributarios->atividadeSimples);
         $this->assertSame('KG', $resultado->dadosTributarios->unidadeTributavelExportacao);
+        $this->assertSame([], $resultado->dadosTributarios->fundamentacaoCampos);
+        $this->assertNull($resultado->dadosTributarios->baseNormativa);
+    }
+
+    public function testPredictParsesFundamentacaoEBaseNormativa(): void
+    {
+        $mockHttp = $this->createMock(HttpClientInterface::class);
+        $mockHttp->expects($this->once())
+            ->method('request')
+            ->willReturn(new Response(
+                statusCode: 200,
+                headers: ['Content-Type' => 'application/json'],
+                body: json_encode([
+                    'status' => 'success',
+                    'provider' => 'PAIRUS Soluções Tecnológicas',
+                    'dados_tributarios' => [
+                        'ncm_sugerido' => '22021000',
+                        'icms_cst_csosn' => '500',
+                        'pis_cst' => '04',
+                        'cofins_cst' => '04',
+                        'ibscbs' => ['cst' => '000', 'cClassTrib' => '000001'],
+                        'fundamentacao_campos' => [
+                            [
+                                'campo' => 'ncm_sugerido',
+                                'valor' => '22021000',
+                                'origem' => 'catalogo_gtin',
+                                'regra' => 'gtin_oficial',
+                                'fundamentacao' => 'NCM obtido do catálogo oficial por GTIN.',
+                            ],
+                        ],
+                        'base_normativa' => [
+                            'versao_sistema' => '2.330.0',
+                            'tabelas' => [
+                                [
+                                    'tabela' => 'cClassTrib IBS/CBS',
+                                    'fonte' => 'Portal Nacional DF-e',
+                                    'data' => '2026-10-01',
+                                ],
+                            ],
+                        ],
+                    ],
+                ])
+            ));
+
+        $client = new PairusClient(apiKey: 'pairus_test_key', httpClient: $mockHttp);
+        $resultado = $client->fiscal->predict(
+            regimeTributario: 'simples_nacional',
+            ufOrigem: 'SP',
+            gtin: '7894900010015'
+        );
+
+        $this->assertNotNull($resultado->dadosTributarios);
+        $this->assertCount(1, $resultado->dadosTributarios->fundamentacaoCampos);
+        $item = $resultado->dadosTributarios->fundamentacaoCampos[0];
+        $this->assertInstanceOf(FundamentacaoCampo::class, $item);
+        $this->assertSame('ncm_sugerido', $item->campo);
+        $this->assertSame('catalogo_gtin', $item->origem);
+        $this->assertInstanceOf(BaseNormativa::class, $resultado->dadosTributarios->baseNormativa);
+        $this->assertSame('2.330.0', $resultado->dadosTributarios->baseNormativa->versaoSistema);
+        $this->assertCount(1, $resultado->dadosTributarios->baseNormativa->tabelas);
+        $this->assertInstanceOf(TabelaNormativa::class, $resultado->dadosTributarios->baseNormativa->tabelas[0]);
+        $this->assertSame('cClassTrib IBS/CBS', $resultado->dadosTributarios->baseNormativa->tabelas[0]->tabela);
     }
 }
