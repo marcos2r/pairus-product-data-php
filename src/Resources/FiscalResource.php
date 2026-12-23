@@ -28,6 +28,7 @@ class FiscalResource extends BaseResource
      * @param bool|null $destinatarioSuframa Se o destinatário tem inscrição SUFRAMA ativa (ZFM/ALC)
      * @param string|null $inscricaoSuframa Inscrição SUFRAMA do adquirente
      * @param string|null $tipoRegimeIbscbs tpRegimeIBSCBS (NT 2026.005): '1' Simples no regime regular; '2'/'3'/'4' CRT 3 com opção pendente
+     * @param array|null $veiculo Características do veículo para o Imposto Seletivo: `propulsao`, `potencia_cv` ou `potencia_kw`, `eficiencia_energetica`, `desempenho_estrutural` e `reciclabilidade`. No lote, informe em cada item
      * @return TaxPredictionResponse Estrutura tributária completa e validada
      */
     public function predict(
@@ -44,7 +45,8 @@ class FiscalResource extends BaseResource
         ?float $aliquotaCreditoIcmsSn = null,
         ?bool $destinatarioSuframa = null,
         ?string $inscricaoSuframa = null,
-        ?string $tipoRegimeIbscbs = null
+        ?string $tipoRegimeIbscbs = null,
+        ?array $veiculo = null
     ): TaxPredictionResponse {
         $payload = [
             'regime_tributario' => $regimeTributario,
@@ -80,6 +82,9 @@ class FiscalResource extends BaseResource
         }
         if ($tipoRegimeIbscbs !== null && trim($tipoRegimeIbscbs) !== '') {
             $payload['tipo_regime_ibscbs'] = trim($tipoRegimeIbscbs);
+        }
+        if ($veiculo !== null) {
+            $payload['veiculo'] = $veiculo;
         }
 
         $data = $this->request('POST', '/v2/fiscal/predict', jsonData: $payload);

@@ -15,6 +15,27 @@ use PHPUnit\Framework\TestCase;
 
 class FiscalTest extends TestCase
 {
+    public function testPredictEnviaVeiculoSomenteQuandoInformado(): void
+    {
+        $corpos = [];
+        $mockHttp = $this->createMock(HttpClientInterface::class);
+        $mockHttp->method('request')->willReturnCallback(function (mixed ...$args) use (&$corpos): Response {
+            $corpos[] = json_encode($args);
+            return new Response(statusCode: 200, headers: [], body: json_encode(['status' => 'sucesso']));
+        });
+        $client = new PairusClient(apiKey: 'pairus_test_key', httpClient: $mockHttp);
+        $client->fiscal->predict(regimeTributario: 'lucro_real', ufOrigem: 'SP', ncm: '87032310');
+        $client->fiscal->predict(
+            regimeTributario: 'lucro_real',
+            ufOrigem: 'SP',
+            ncm: '87032310',
+            veiculo: ['propulsao' => 'flex', 'potencia_cv' => 116]
+        );
+
+        $this->assertStringNotContainsString('veiculo', $corpos[0]);
+        $this->assertStringContainsString('potencia_cv', $corpos[1]);
+    }
+
     public function testPredictTaxParsesReformaTributariaCorrectly(): void
     {
         $mockHttp = $this->createMock(HttpClientInterface::class);
